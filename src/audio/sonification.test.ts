@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildPreamble, midiToName, nameToMidi, niceStep, preambleText, sonify } from './sonification.ts'
+import { HEADER_STYLES, buildPreamble, midiToName, nameToMidi, niceStep, preambleText, sonify } from './sonification.ts'
 import { DEFAULT_OPTIONS } from '../types.ts'
 import type { Graph } from '../types.ts'
 
@@ -113,5 +113,15 @@ describe('sonify', () => {
     const spoken = items.flatMap((i) => ('say' in i ? [i.say] : []))
     expect(spoken.every((t) => !/^-?\d+(\.\d+)?$/.test(t))).toBe(true)
     expect(items.flatMap((i) => ('note' in i ? [i.note] : []))).toEqual([s.trough.midi, s.peak.midi, s.start.midi, s.trough.midi, s.trough.midi + 1])
+  })
+
+  it('offers three header prototypes with the same notes in the same order', () => {
+    const g = series([10, 20, 15, 40, 5])
+    const notes = (items: ReturnType<typeof buildPreamble>) => items.flatMap((i) => ('note' in i ? [i.note] : []))
+    const texts = HEADER_STYLES.map((h) => preambleText(buildPreamble(s, g, h.id)))
+    expect(new Set(texts).size).toBe(3)
+    for (const h of HEADER_STYLES) expect(notes(buildPreamble(s, g, h.id))).toEqual(notes(buildPreamble(s, g)))
+    expect(preambleText(buildPreamble(s, g, 'compact'))).toBe('s. Month. Rate, %. 5 [C3] 40 [B5] 10 [F3] 1 [C3] [C#3] 6')
+    expect(preambleText(buildPreamble(s, g, 'sentences'))).toContain('The lowest recorded value is 5 percent.')
   })
 })

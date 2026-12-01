@@ -19,7 +19,7 @@ import { getGraph } from '../data/graphs.ts'
 import { QUESTIONS, TEST_QUESTIONS } from '../data/questions.ts'
 import { checkAnswer, orderQuestions, scoreAnswers } from '../quiz/quiz.ts'
 import { INITIAL_LISTENING, listeningReducer } from '../quiz/listening.ts'
-import type { AnswerRecord, Graph, LessonPhase, Question } from '../types.ts'
+import type { AnswerRecord, Graph, HeaderStyle, LessonPhase, Question } from '../types.ts'
 import { ProtocolSummary } from './ProtocolSummary.tsx'
 import { StoppedPosition } from './StoppedPosition.tsx'
 import { DataTable } from './DataTable.tsx'
@@ -31,7 +31,7 @@ import { Results } from './Results.tsx'
 
 export interface LessonBank { questions: Question[]; graphs: Record<string, Graph> }
 
-export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank }) {
+export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, headerStyle = 'labels' }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; headerStyle?: HeaderStyle }) {
   const questionBank = bank?.questions ?? (mode === 'test' ? TEST_QUESTIONS : QUESTIONS)
   const lookup = (id: string) => bank?.graphs[id] ?? getGraph(id)
 
@@ -72,7 +72,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank }:
     if (!sonification || !graph) return
     const generation = listening.generation
     dispatchListening({ type: 'started', generation })
-    const request = player.play(sonification, buildPreamble(sonification, graph))
+    const request = player.play(sonification, buildPreamble(sonification, graph, headerStyle))
     void request.finished.then((outcome) => {
       if (mounted.current) dispatchListening({ type: 'settled', generation, outcome: outcome.kind })
     })

@@ -13,7 +13,7 @@
 import { axisPosition, evaluateGraph, observationAt, rawX, validateGraph } from '../graph/coordinates.ts'
 import { formatValue, valueUnit } from '../graph/descriptions.ts'
 import { DEFAULT_OPTIONS } from '../types.ts'
-import type { Anchor, Graph, Note, PreambleItem, ProtocolOptions, Sonification } from '../types.ts'
+import type { Anchor, Graph, HeaderStyle, Note, PreambleItem, ProtocolOptions, Sonification } from '../types.ts'
 
 // ---------------------------------------------------------------------------
 // Pitch helpers. MIDI 60 = C4 (middle C).
@@ -138,32 +138,62 @@ export function sonify(graph: Graph, overrides: Partial<ProtocolOptions> = {}): 
 
 const seconds = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
+const fmt = (v: number) => String(Number(v.toFixed(2)))
+
+export const HEADER_STYLES: { id: HeaderStyle; name: string; tests: string }[] = [
+  { id: 'sentences', name: 'A. Full sentences', tests: 'Everything explained in words. Tests whether more explanation helps or just takes longer.' },
+  { id: 'labels', name: 'B. Short labels', tests: 'One label per fact, then its note. Tests whether a label is enough to anchor each number.' },
+  { id: 'compact', name: 'C. Numbers and notes only', tests: 'No words after the axes. Tests whether a learned order can replace labels entirely.' },
+]
+
 /**
- * The spoken header: core facts only, one short label each, in a fixed order
- * the listener learns once. Reference notes play right after their value.
- *
- *   Title.  X axis: ...  Y axis: ...
- *   Lowest: v [note]  Highest: v [note]  Starting: v [note]
- *   Reference: step [note][note]  Length: n seconds.
+ * The spoken header. Three prototypes share the same facts in the same order
+ * (title and axes, lowest, highest, starting, one step, length) and the same
+ * reference notes; only the amount of language differs.
  */
-export function buildPreamble(s: Sonification, graph: Graph): PreambleItem[] {
+export function buildPreamble(s: Sonification, graph: Graph, style: HeaderStyle = 'labels'): PreambleItem[] {
   const note = (midi: number): PreambleItem => ({ note: midi, name: midiToName(midi), ms: 450 })
   const xUnit = graph.xUnit ? `, ${graph.xUnit}` : ''
   const perStep = s.stepSemitones === 1 ? '' : ` per ${s.stepSemitones} semitones`
+  const anchors = (low: string, high: string, start: string, step: string, length: string): PreambleItem[] => [
+    { say: low }, note(s.trough.midi),
+    { say: high }, note(s.peak.midi),
+    { say: start }, note(s.start.midi),
+    { say: step }, note(s.trough.midi), note(s.trough.midi + s.stepSemitones),
+    { say: length },
+  ]
+
+  if (style === 'sentences') {
+    return [
+      { say: `${graph.title}.` },
+      { say: `The horizontal axis is ${graph.xDescription ?? graph.xLabel}${xUnit}.` },
+      { say: `The vertical axis is ${graph.yDescription ?? graph.yLabel}, measured in ${valueUnit(graph).description}.` },
+      ...anchors(
+        `The lowest recorded value is ${formatValue(graph, s.trough.value)}. Here is the lowest reference note.`,
+        `The highest recorded value is ${formatValue(graph, s.peak.value)}. Here is the highest reference note.`,
+        `The graph starts at ${formatValue(graph, s.start.value)}. Here is the starting reference note.`,
+        `Each ${s.stepSemitones === 1 ? 'semitone' : `${s.stepSemitones}-semitone step`} represents ${formatValue(graph, s.unitsPerStep)}. Here are two notes one step apart.`,
+        `The graph plays over ${seconds.format(s.durationMs / 1000)} seconds.`,
+      ),
+    ]
+  }
+  if (style === 'compact') {
+    return [
+      { say: `${graph.title}. ${graph.xLabel}. ${graph.yLabel}${graph.unit ? `, ${graph.unit}` : ''}.` },
+      ...anchors(fmt(s.trough.value), fmt(s.peak.value), fmt(s.start.value), fmt(s.unitsPerStep), fmt(s.durationMs / 1000)),
+    ]
+  }
   return [
     { say: `${graph.title}.` },
     { say: `X axis: ${graph.xDescription ?? graph.xLabel}${xUnit}.` },
     { say: `Y axis: ${graph.yDescription ?? graph.yLabel}, ${valueUnit(graph).description}.` },
-    { say: `Lowest: ${formatValue(graph, s.trough.value)}.` },
-    note(s.trough.midi),
-    { say: `Highest: ${formatValue(graph, s.peak.value)}.` },
-    note(s.peak.midi),
-    { say: `Starting: ${formatValue(graph, s.start.value)}.` },
-    note(s.start.midi),
-    { say: `Reference: ${formatValue(graph, s.unitsPerStep)} apart${perStep}.` },
-    note(s.trough.midi),
-    note(s.trough.midi + s.stepSemitones),
-    { say: `Length: ${seconds.format(s.durationMs / 1000)} seconds.` },
+    ...anchors(
+      `Lowest: ${formatValue(graph, s.trough.value)}.`,
+      `Highest: ${formatValue(graph, s.peak.value)}.`,
+      `Starting: ${formatValue(graph, s.start.value)}.`,
+      `Reference: ${formatValue(graph, s.unitsPerStep)} apart${perStep}.`,
+      `Length: ${seconds.format(s.durationMs / 1000)} seconds.`,
+    ),
   ]
 }
 
