@@ -97,6 +97,14 @@ export interface Note {
 }
 
 /**
+ * The three header prototypes compared in parallel (Part A).
+ *   sentences: full narration, every number explained in words
+ *   labels:    one short label per fact ("Lowest: 42 users.") then its note
+ *   compact:   axes once, then numbers and reference notes only, no labels
+ */
+export type HeaderStyle = 'sentences' | 'labels' | 'compact'
+
+/**
  * One element of descriptive narration: either a labeled sentence or a reference note.
  */
 export type PreambleItem = { say: string } | { note: number; name: string; ms: number }
