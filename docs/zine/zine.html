@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earmark zine</title>
+<style>
+  @font-face { font-family: "Patrick Hand"; src: url("fonts/patrickhand.woff2") format("woff2"); }
+  @font-face { font-family: "Patrick Hand SC"; src: url("fonts/patrickhandsc.woff2") format("woff2"); }
+  /* One US-letter sheet, landscape. Fold in eighths, cut the middle: an 8-page mini zine.
+     Panel order on the sheet (top row prints upside down):
+        5  4  3  2
+        6  7  8  1        1 = front cover, 8 = back cover */
+  @page { size: 11in 8.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #111; }
+  body { font: 9.2pt/1.3 "Helvetica Neue", Arial, sans-serif; }
+  .sheet { width: 11in; height: 8.5in; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr;
+           page-break-after: always; position: relative; }
+  .panel { padding: 0.28in 0.25in 0.22in; border: 0.4pt dashed #bbb; overflow: hidden; position: relative; }
+  .panel.flip { transform: rotate(180deg); }
+  h1, h2, .hand { font-family: "Patrick Hand SC", "Patrick Hand", "Comic Sans MS", cursive; font-weight: 400; letter-spacing: 0.02em; }
+  h1 { font-size: 30pt; line-height: 1; margin: 0 0 6pt; }
+  h2 { font-size: 15pt; line-height: 1.05; margin: 0 0 5pt; }
+  p { margin: 0 0 5pt; }
+  ul { margin: 0 0 4pt 11pt; padding: 0; }
+  li { margin-bottom: 2.5pt; }
+  .pg { position: absolute; bottom: 0.14in; right: 0.2in; font-family: "Patrick Hand", cursive; font-size: 9pt; color: #777; }
+  .flip .pg { bottom: auto; top: 0.14in; right: auto; left: 0.2in; transform: rotate(180deg); }
+  svg { display: block; width: 100%; }
+  .quote { font-family: "Patrick Hand", cursive; font-size: 11pt; line-height: 1.2; margin: 4pt 0 6pt; padding-left: 7pt; border-left: 2pt solid #111; }
+  .url { font-family: "Patrick Hand", cursive; font-size: 13pt; }
+  .tag { display: inline-block; border: 1pt solid #111; border-radius: 3pt; padding: 0 3pt; font-size: 8pt; margin: 1pt 2pt 1pt 0; }
+  .guide { width: 11in; height: 8.5in; padding: 0.45in 0.6in; }
+  .guide h1 { font-size: 34pt; text-align: center; margin-bottom: 0.15in; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25in 0.3in; }
+  .step { text-align: center; }
+  .step .hand { font-size: 12.5pt; line-height: 1.15; margin-top: 4pt; }
+  .step svg { height: 1.35in; width: auto; margin: 0 auto; }
+  .note { text-align: center; font-family: "Patrick Hand", cursive; font-size: 13pt; margin-top: 0.3in; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1: the sheet ===================== -->
+<section class="sheet">
+
+  <!-- top row, printed upside down: 5 4 3 2 -->
+  <div class="panel flip">
+    <h2>What we learned</h2>
+    <p>Pitch alone is not enough. In interviews, people could tell up from down but not how much, and they lost track of where they were. So the sound needs anchors.</p>
+    <p>Listeners remember the last notes best. We play the lowest and highest reference notes before the graph, so the ear has something to compare against.</p>
+    <p>Words cost time. We built the header three ways: full sentences, short labels, and numbers and notes only, and played all three to the same people to see what they could still decode.</p>
+    <span class="pg">5</span>
+  </div>
+
+  <div class="panel flip">
+    <h2>Try it by ear</h2>
+    <svg viewBox="0 0 220 120" aria-label="Line graph of monthly high temperature with notes under it">
+      <polyline fill="none" stroke="#111" stroke-width="1.6" points="14,88 32,84 50,70 68,54 86,38 104,26 122,20 140,23 158,33 176,50 194,68 212,82"/>
+      <g fill="#111"><circle cx="14" cy="88" r="2.2"/><circle cx="122" cy="20" r="2.2"/><circle cx="212" cy="82" r="2.2"/></g>
+      <line x1="10" y1="96" x2="214" y2="96" stroke="#111" stroke-width="0.8"/>
+      <g font-family="Patrick Hand, cursive" font-size="9" fill="#111">
+        <text x="8" y="106">Jan</text><text x="196" y="106">Dec</text>
+        <text x="20" y="92" font-size="8">34°</text><text x="128" y="18" font-size="8">83°</text>
+      </g>
+      <g font-family="Patrick Hand, cursive" font-size="9" fill="#111">
+        <text x="9" y="118">C3</text><text x="114" y="118">C#5</text><text x="205" y="118">D#3</text>
+      </g>
+    </svg>
+    <p style="margin-top:4pt">Average monthly high, Cleveland. Lowest 34 °F is C3. Highest 83 °F is C#5. One semitone is 2 degrees. Six seconds of piano, January to December.</p>
+    <p>Hear it: a steady climb to July, then down. Stop in April and it says "April. 59 degrees Fahrenheit."</p>
+    <span class="pg">4</span>
+  </div>
+
+  <div class="panel flip">
+    <h2>The protocol</h2>
+    <p>Before the notes, a short header, always in the same order:</p>
+    <ul>
+      <li>title, x axis, y axis</li>
+      <li>lowest value, then its note</li>
+      <li>highest value, then its note</li>
+      <li>starting value, then its note</li>
+      <li>what one step is worth, played as two notes</li>
+      <li>length in seconds</li>
+    </ul>
+    <p>Then the graph plays as a run of piano notes. Higher value, higher note, one semitone per step. Left to right is time.</p>
+    <p>Press <span class="tag">Stop</span> at any moment and it reads the value at that point.</p>
+    <span class="pg">3</span>
+  </div>
+
+  <div class="panel flip">
+    <h2>The problem</h2>
+    <p>Line charts are everywhere: news, dashboards, class notes, reports. If you read with a screen reader you get alt text, which is someone else's summary, or a pitch sweep that plays the shape with no sense of scale.</p>
+    <div class="quote">"I can hear it going up. I can't tell you by how much, or when."</div>
+    <p>Earmark is a web app that teaches a fixed way to listen to a graph, then tests whether you can read one you cannot see.</p>
+    <span class="pg">2</span>
+  </div>
+
+  <!-- bottom row, upright: 6 7 8 1 -->
+  <div class="panel">
+    <h2>What went well</h2>
+    <ul>
+      <li>The protocol is learnable in minutes. The header is the same every time, so by the third graph people stop thinking about it.</li>
+      <li>Real piano in the browser. Sampled grand piano, exact timing, no install.</li>
+      <li>Stop to query. One button turns a clip you recognise into a graph you can read numbers off.</li>
+      <li>A seeded generator. Shape first, realistic context second, noise last, so practice never runs out and hard never means unanswerable.</li>
+      <li>Over a hundred unit tests on the mapping, so the protocol can't drift by accident.</li>
+    </ul>
+    <span class="pg">6</span>
+  </div>
+
+  <div class="panel">
+    <h2>What didn't</h2>
+    <ul>
+      <li>The header got too wordy. Twice. Every time someone added "helpful" narration the clip doubled in length and listeners tuned out. We cut it to labels and numbers.</li>
+      <li>Whole steps were too coarse. A three-octave range gave only 18 levels, so small changes vanished. We moved to semitones.</li>
+      <li>Browser speech is flaky. Chrome sometimes drops the "finished speaking" event and the app froze. A watchdog timer fixed it.</li>
+      <li>Four people editing shared types at once. Merges hurt until each file had one owner.</li>
+    </ul>
+    <span class="pg">7</span>
+  </div>
+
+  <div class="panel">
+    <h2>Try it</h2>
+    <p class="url">earmark-pi.vercel.app</p>
+    <p>Training shows the graph while it plays. Practice generates new graphs at easy, medium or hard. Test hides the graph until you answer.</p>
+    <p>Works in any desktop browser. Headphones help.</p>
+    <p style="margin-top:10pt">Cindy Ding, Harshita Kukreja, Emily Lyday, Zhanhao Cao.</p>
+    <p>UCLA CS 188, Fall 2026.</p>
+    <p style="margin-top:8pt; font-size:8pt; color:#555">This zine is one sheet, folded in eighths and cut once. Folding guide on the other page.</p>
+    <span class="pg">8</span>
+  </div>
+
+  <div class="panel">
+    <h1>Earmark</h1>
+    <p class="hand" style="font-size:15pt; margin:0 0 8pt">Hear the graph.</p>
+    <svg viewBox="0 0 220 150" aria-label="A line graph turning into piano notes">
+      <polyline fill="none" stroke="#111" stroke-width="2" points="14,96 44,80 74,88 104,50 134,30 164,42 194,24"/>
+      <g fill="#111"><circle cx="14" cy="96" r="3"/><circle cx="44" cy="80" r="3"/><circle cx="74" cy="88" r="3"/><circle cx="104" cy="50" r="3"/><circle cx="134" cy="30" r="3"/><circle cx="164" cy="42" r="3"/><circle cx="194" cy="24" r="3"/></g>
+      <g stroke="#111" stroke-width="1"><line x1="8" y1="118" x2="212" y2="118"/><line x1="8" y1="126" x2="212" y2="126"/><line x1="8" y1="134" x2="212" y2="134"/><line x1="8" y1="142" x2="212" y2="142"/></g>
+      <g fill="#111">
+        <ellipse cx="22" cy="142" rx="4" ry="3"/><ellipse cx="52" cy="134" rx="4" ry="3"/><ellipse cx="82" cy="138" rx="4" ry="3"/>
+        <ellipse cx="112" cy="126" rx="4" ry="3"/><ellipse cx="142" cy="118" rx="4" ry="3"/><ellipse cx="172" cy="122" rx="4" ry="3"/><ellipse cx="202" cy="114" rx="4" ry="3"/>
+      </g>
+      <path d="M100 108 q10 -8 20 0" fill="none" stroke="#111" stroke-width="1" stroke-dasharray="2 2"/>
+      <polygon points="118,104 122,109 115,110" fill="#111"/>
+    </svg>
+    <p class="hand" style="font-size:12pt; margin-top:8pt">A zine about reading line graphs with your ears.</p>
+    <span class="pg">1</span>
+  </div>
+</section>
+
+<!-- ===================== PAGE 2: folding guide ===================== -->
+<section class="guide">
+  <h1>How to fold this zine</h1>
+  <div class="steps">
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="10" y="15" width="100" height="60" fill="#fff" stroke="#111" stroke-width="2"/><line x1="60" y1="15" x2="60" y2="75" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M78 45 l-14 0" stroke="#111" stroke-width="1.5" fill="none"/><polygon points="64,45 70,41 70,49" fill="#111"/></svg>
+      <div class="hand">1. Fold in half, short edge to short edge.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="30" y="15" width="60" height="60" fill="#fff" stroke="#111" stroke-width="2"/><line x1="30" y1="45" x2="90" y2="45" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M60 30 l0 10" stroke="#111" stroke-width="1.5" fill="none"/><polygon points="60,44 56,38 64,38" fill="#111"/></svg>
+      <div class="hand">2. Fold in half again.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="30" y="25" width="60" height="40" fill="#fff" stroke="#111" stroke-width="2"/><line x1="60" y1="25" x2="60" y2="65" stroke="#111" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M78 45 l-14 0" stroke="#111" stroke-width="1.5" fill="none"/><polygon points="64,45 70,41 70,49" fill="#111"/></svg>
+      <div class="hand">3. And once more. Crease hard.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="10" y="15" width="100" height="60" fill="#fff" stroke="#111" stroke-width="2"/><g stroke="#111" stroke-width="1" stroke-dasharray="3 3"><line x1="35" y1="15" x2="35" y2="75"/><line x1="60" y1="15" x2="60" y2="75"/><line x1="85" y1="15" x2="85" y2="75"/><line x1="10" y1="45" x2="110" y2="45"/></g></svg>
+      <div class="hand">4. Unfold. You have 8 panels.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="10" y="25" width="100" height="40" fill="#fff" stroke="#111" stroke-width="2"/><line x1="10" y1="25" x2="110" y2="25" stroke="#111" stroke-width="1" stroke-dasharray="3 3"/><line x1="35" y1="25" x2="85" y2="25" stroke="#111" stroke-width="3"/><text x="52" y="18" font-family="Patrick Hand, cursive" font-size="11">cut</text><g stroke="#111" stroke-width="1" stroke-dasharray="3 3"><line x1="35" y1="25" x2="35" y2="65"/><line x1="60" y1="25" x2="60" y2="65"/><line x1="85" y1="25" x2="85" y2="65"/></g></svg>
+      <div class="hand">5. Fold in half the long way. Cut along the fold, through the middle two panels only.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="10" y="15" width="100" height="60" fill="#fff" stroke="#111" stroke-width="2"/><g stroke="#111" stroke-width="1" stroke-dasharray="3 3"><line x1="35" y1="15" x2="35" y2="75"/><line x1="60" y1="15" x2="60" y2="75"/><line x1="85" y1="15" x2="85" y2="75"/><line x1="10" y1="45" x2="35" y2="45"/><line x1="85" y1="45" x2="110" y2="45"/></g><path d="M35 45 q12 -6 25 0 q12 6 25 0" fill="none" stroke="#111" stroke-width="2.5"/></svg>
+      <div class="hand">6. Unfolded, there is a slit in the centre.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><path d="M15 55 l30 0 l0 -30 l30 0 l0 30 l30 0" fill="none" stroke="#111" stroke-width="2"/><path d="M45 25 l30 0" stroke="#111" stroke-width="2"/><path d="M5 40 l10 0" stroke="#111" stroke-width="1.5"/><polygon points="17,40 11,36 11,44" fill="#111"/><path d="M115 40 l-10 0" stroke="#111" stroke-width="1.5"/><polygon points="103,40 109,36 109,44" fill="#111"/></svg>
+      <div class="hand">7. Fold in half the long way and push the ends together. The slit opens into a diamond.</div>
+    </div>
+    <div class="step">
+      <svg viewBox="0 0 120 90"><rect x="40" y="20" width="40" height="52" fill="#fff" stroke="#111" stroke-width="2"/><rect x="44" y="24" width="40" height="52" fill="#fff" stroke="#111" stroke-width="2"/><text x="54" y="56" font-family="Patrick Hand SC, cursive" font-size="13">Ear</text></svg>
+      <div class="hand">8. Flatten into a booklet. The cover is the panel that was bottom right.</div>
+    </div>
+  </div>
+  <p class="note">Print single sided, landscape, "actual size" (no scaling). The top row is printed upside down on purpose.</p>
+</section>
+
+</body>
+</html>
