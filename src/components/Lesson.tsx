@@ -31,12 +31,16 @@ import { Results } from './Results.tsx'
 
 export interface LessonBank { questions: Question[]; graphs: Record<string, Graph> }
 
+function initialPhase(bank?: LessonBank): LessonPhase {
+  return bank ? { kind: 'question', index: 0, stage: 'listen' } : { kind: 'intro' }
+}
+
 export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, headerStyle = 'labels' }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; headerStyle?: HeaderStyle }) {
   const questionBank = bank?.questions ?? (mode === 'test' ? TEST_QUESTIONS : QUESTIONS)
   const lookup = (id: string) => bank?.graphs[id] ?? getGraph(id)
 
   const [questions, setQuestions] = useState(() => orderQuestions(questionBank))
-  const [phase, setPhase] = useState<LessonPhase>({ kind: 'intro' })
+  const [phase, setPhase] = useState<LessonPhase>(() => initialPhase(bank))
   const [answers, setAnswers] = useState<AnswerRecord[]>([])
   const [listening, dispatchListening] = useReducer(listeningReducer, INITIAL_LISTENING)
   const hasListened = listening.completed
@@ -58,7 +62,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, h
     setQuestions(orderQuestions(questionBank))
     setAnswers([])
     dispatchListening({ type: 'reset' })
-    setPhase({ kind: 'intro' })
+    setPhase(initialPhase(bank))
   }
 
   const goToQuestion = (index: number) => {

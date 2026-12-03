@@ -1,9 +1,3 @@
-/**
- * Practice: training-style lesson (graph visible) on generated graphs.
- * Pick a difficulty, press "New set" for a fresh seed. Same seed, same set.
- * The header switch plays the same graph with one of the three header
- * prototypes (Part A, parallel prototyping).
- */
 import { useMemo, useState } from 'react'
 import { HEADER_STYLES } from '../audio/sonification.ts'
 import { generate, toBank } from '../generator/generate.ts'
@@ -17,10 +11,18 @@ export function ParallelPrototyping() {
   const bank = useMemo(() => toBank(generate(seed, level)), [seed, level])
   const chosen = HEADER_STYLES.find((h) => h.id === style)!
   return (
-    <>
-      <div className="controls practice-controls">
+    <section className="prototyping" aria-labelledby="prototyping-title">
+      <header>
+        <h2 id="prototyping-title">Parallel Prototyping</h2>
+        <p className="lede">Compare three ways to communicate graph context through audio before the graph plays.</p>
+        <p><strong>Research question</strong><br />
+          How does the amount and structure of spoken contextual information influence users' ability to interpret sonified graphs?
+        </p>
+        <p>Switching prototypes keeps the current graph and questions the same so you can compare the introductions directly.</p>
+      </header>
+      <div className="prototyping-setup">
         <label>
-          Difficulty{' '}
+          <span>Graph difficulty</span>
           <select value={level} onChange={(e) => setLevel(e.target.value as GraphDifficulty)}>
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
@@ -28,7 +30,7 @@ export function ParallelPrototyping() {
           </select>
         </label>
         <label>
-          Header{' '}
+          <span>Narration prototype</span>
           <select value={style} onChange={(e) => setStyle(e.target.value as HeaderStyle)}>
             {HEADER_STYLES.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
@@ -38,6 +40,6 @@ export function ParallelPrototyping() {
       </div>
       <p className="hint">{chosen.tests} Changing the header keeps the same graphs and questions.</p>
       <Lesson key={`${seed}-${level}`} mode="tutorial" showGraph bank={bank} headerStyle={style} />
-    </>
+    </section>
   )
 }
