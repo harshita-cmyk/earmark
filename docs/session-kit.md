@@ -44,35 +44,24 @@ Afterwards ask:
 
 ---
 
-## Part 2. Parallel prototypes: the three headers (10 min)
+## Part 2. Parallel prototyping (10 min)
 
-Open **Parallel Prototyping** and select **Easy**. Keep the same graph for all
-three introductions. Use **Shuffle prototype order** before each session and
-record the order shown. Select each prototype and choose **Listen to
-introduction only**. When the participant is ready to answer the question,
-choose **Listen to complete graph**. Switching prototypes preserves the
-current graph and question. The three versions:
+**Research question:** Which method of communicating graph context through audio helps users answer graph interpretation questions most accurately?
 
-- A. Full sentences: "The lowest recorded value is 42,000 users. Here is the lowest reference note."
-- B. Short labels: "Lowest: 42,000 users." then the note
-- C. Numbers and notes only: "42,000" then the note
+1. Open **Parallel Prototyping** and choose one difficulty for the whole session.
+2. Choose the presentation order outside the app and record it. Vary the order between participants when possible. The on-screen cards always appear as A, B, C.
+3. Select the first assigned prototype and use **New set** if it is already selected. Ask the participant to press **Play**, listen through the introduction and graph, and answer. Record whether each answer is correct before discussing the revealed graph or transcript.
+4. Use the same number of questions for each prototype, such as two if time is short. Selecting a different prototype starts a fresh set at the same difficulty. Record the set ID and do not reuse a set the participant has already answered.
 
-After each version, before the next, ask:
-1. "What was the lowest value, and what note was it?"
-2. "Could you follow where you were in the header?"
+The three introductions use full sentences (A), short labels (B), or numbers and notes after naming the graph and axes (C). The graph is sonified the same way in every condition. Avoid explaining what to listen for or suggesting which version should work best.
 
-After all three:
-3. "Which one would you want if you had to do 20 graphs in a row?"
-4. "Which one would you want on your first day?"
-5. "What did A tell you that C didn't, if anything?"
+| Prototype | Order played | Difficulty and set ID | Correct / attempted | Replays and observations |
+|---|---|---|---|---|
+| A. Full sentences | | | | |
+| B. Short labels | | | | |
+| C. Numbers and notes only | | | | |
 
-| Version | Order played | Could they repeat the lowest value? | What they did / said |
-|---|---|---|---|
-| A sentences | | | |
-| B labels | | | |
-| C compact | | | |
-
-Write down exact phrases where you can. Quotes go on the website.
+After the three runs, ask which introduction they preferred and why. Record preference and accuracy separately.
 
 ---
 
@@ -80,4 +69,4 @@ Write down exact phrases where you can. Quotes go on the website.
 
 - The two tables above, filled in.
 - Three "stuck" moments with your guess at why.
-- Which header they preferred and the one sentence they used to explain it.
+- Accuracy by prototype, plus the participant’s preference and their reason.

@@ -30,10 +30,10 @@ Pressing **Stop** at any moment reads out the value at that point in the graph.
   match what you hear to what you see. It uses simple shapes (a steady rise, a
   spike, a plateau) and asks shape-recognition questions.
 - **Parallel Prototyping** (`#parallel-prototyping`) compares full sentences,
-  short labels, and numbers with notes on the same graph. Select a difficulty,
-  compare transcripts, and listen to the introduction alone or the full graph.
-  Changing prototypes keeps the question and answers in place. Answering becomes
-  available after the full graph plays.
+  short labels, and numbers with notes. Press **Play** to hear the selected
+  narration and graph in sequence. The graph, recorded data, and transcripts
+  appear after you answer. Changing prototypes starts a fresh question set at
+  the same difficulty.
 - **Test** (`#test`) is the same loop with the graph hidden until you have
   answered. It uses realistic series such as monthly active users, an airline
   share price, or hourly humidity, and asks about actual values and positions.
