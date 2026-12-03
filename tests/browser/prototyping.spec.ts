@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 declare global {
   interface Window {
     testSpeech: string[]
     speechCancelled: number
+    speechDelay: number
   }
 }
 
@@ -12,9 +13,10 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     window.testSpeech = []
     window.speechCancelled = 0
+    window.speechDelay = 15
     speechSynthesis.speak = (utterance) => {
       window.testSpeech.push(utterance.text)
-      window.setTimeout(() => utterance.onend?.(new SpeechSynthesisEvent('end', { utterance })), 15)
+      window.setTimeout(() => utterance.onend?.(new SpeechSynthesisEvent('end', { utterance })), window.speechDelay)
     }
     speechSynthesis.cancel = () => { window.speechCancelled++ }
   })
@@ -46,87 +48,105 @@ test.beforeEach(async ({ page }) => {
   }))
 })
 
-test('compares introductions by keyboard and preserves the graph, question, and answers', async ({ page }) => {
+async function expectAuditoryAssessment(page: Page) {
+  await expect(page.locator('svg.chart')).toHaveCount(0)
+  await expect(page.locator('.graph-information, .prototype-transcripts, .stopped-position, table')).toHaveCount(0)
+  const tree = await page.locator('.prototyping').ariaSnapshot()
+  expect(tree).not.toMatch(/Graph information|Recorded graph data|Compare introduction transcripts|Horizontal axis|Vertical axis/)
+}
+
+test('assesses interpretation by keyboard and reveals graph information only after an answer', async ({ page }) => {
   await page.goto('/#practice')
-  const navigation = page.getByRole('navigation', { name: 'Earmark' })
-  await expect(navigation.getByRole('link', { name: 'Parallel Prototyping' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Parallel Prototyping' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('heading', { name: 'Parallel Prototyping' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start training' })).toHaveCount(0)
+  await expect(page.getByText('Which method of communicating graph context through audio helps users answer graph interpretation questions most accurately?')).toBeVisible()
+  const radios = page.getByRole('radio')
+  await expect(radios).toHaveCount(3)
+  await expect(radios.nth(0)).toHaveAccessibleName('A. Full sentences')
+  await expect(radios.nth(1)).toHaveAccessibleName('B. Short labels')
+  await expect(radios.nth(2)).toHaveAccessibleName('C. Numbers and notes only')
+  await expect(page.getByRole('button', { name: /Shuffle|introduction only|complete graph/ })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+  await expectAuditoryAssessment(page)
 
   const set = page.getByText(/^Set #/)
   const originalSet = await set.textContent()
-  const graph = page.getByRole('region', { name: 'Graph information' }).getByRole('heading', { level: 3 })
-  const title = await graph.textContent()
-  const choices = page.locator('.question')
-  const question = await choices.locator('legend').textContent()
-  const selected = page.getByRole('radio', { name: 'B. Short labels' })
-  await expect(selected).toBeChecked()
-  await selected.focus()
-  await page.keyboard.press('ArrowLeft')
+  const difficulty = page.getByLabel('Graph difficulty')
+  const labels = page.getByRole('radio', { name: 'B. Short labels' })
   const fullSentences = page.getByRole('radio', { name: 'A. Full sentences' })
+  await expect(labels).toBeChecked()
+  await labels.focus()
+  await page.keyboard.press('ArrowLeft')
   await expect(fullSentences).toBeChecked()
   await expect(fullSentences).toBeFocused()
-  await expect(graph).toHaveText(title!)
-  await expect(choices.locator('legend')).toHaveText(question!)
+  await expect(set).not.toHaveText(originalSet!)
+  await expect(difficulty).toHaveValue('medium')
+  await expect(page.getByRole('heading', { name: 'Question 1 of 10' })).toBeVisible()
 
-  const transcript = page.getByText('Compare introduction transcripts', { exact: true })
-  await transcript.focus()
-  await page.keyboard.press('Space')
-  const list = page.locator('.prototype-transcripts section').filter({ has: page.getByRole('heading', { name: 'A. Full sentences' }) })
-  await expect(list).toBeVisible()
-  const lines = await list.getByRole('listitem').allTextContents()
-  expect(lines.filter((line) => line.startsWith('Reference note: '))).toHaveLength(5)
-  const introduction = page.getByRole('button', { name: 'Listen to introduction only' })
-  await introduction.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.getByText('Introduction complete. Listen to the complete graph to answer.')).toBeVisible()
-  expect(await page.evaluate(() => window.testSpeech)).toEqual(lines.filter((line) => !line.startsWith('Reference note: ')))
-  const answer = choices.getByRole('button').first()
-  await expect(answer).toBeDisabled()
-
-  const complete = page.getByRole('button', { name: 'Listen to complete graph' })
+  const play = page.getByRole('button', { name: 'Play', exact: true })
   const stop = page.getByRole('button', { name: 'Stop', exact: true })
-  await introduction.press('Enter')
-  await expect(stop).toBeEnabled()
-  await expect.poll(() => page.evaluate(() => window.testSpeech.length)).toBeGreaterThan(lines.length - 5)
+  const answer = page.locator('.question').getByRole('button').first()
+  await expect(answer).toBeDisabled()
+  await page.evaluate(() => { window.speechDelay = 1200 })
+  await play.press('Enter')
+  await expect(stop).toBeVisible()
+  await expect.poll(() => page.evaluate(() => window.testSpeech.length)).toBeGreaterThan(0)
+  await expectAuditoryAssessment(page)
+  const beforeSwitch = await set.textContent()
   const cancellations = await page.evaluate(() => window.speechCancelled)
   await fullSentences.focus()
   await page.keyboard.press('ArrowRight')
-  await expect(selected).toBeChecked()
-  await expect(stop).toBeDisabled()
+  await expect(labels).toBeChecked()
+  await expect(play).toBeVisible()
+  await expect(set).not.toHaveText(beforeSwitch!)
   await expect.poll(() => page.evaluate(() => window.speechCancelled)).toBeGreaterThan(cancellations)
+  await page.evaluate(() => { window.speechDelay = 15 })
   await expect(answer).toBeDisabled()
-  await complete.press('Enter')
-  await expect(stop).toBeEnabled()
+
+  await play.press('Enter')
   await stop.press('Enter')
   await expect(answer).toBeDisabled()
-  await complete.press('Enter')
+  await expectAuditoryAssessment(page)
+
+  await page.evaluate(() => { window.testSpeech = [] })
+  await play.press('Enter')
   await expect(answer).toBeEnabled({ timeout: 20_000 })
+  await expectAuditoryAssessment(page)
   await answer.press('Enter')
-  await expect(page.getByText('Answer recorded. Continue to the next question when ready.')).toBeVisible()
-  const order = page.getByText(/^Order:/)
-  const originalOrder = await order.textContent()
-  await page.getByRole('button', { name: 'Shuffle prototype order' }).press('Enter')
-  await expect(order).not.toHaveText(originalOrder!)
-  await expect(selected).toBeChecked()
-  await expect(set).toHaveText(originalSet!)
-  await expect(graph).toHaveText(title!)
-  await expect(choices.locator('legend')).toHaveText(question!)
-  await page.getByRole('radio', { name: 'C. Numbers and notes only' }).press('Space')
-  await expect(page.getByText('Answer recorded. Continue to the next question when ready.')).toBeVisible()
+  await expect(page.locator('.feedback')).toBeFocused()
+  await expect(page.getByRole('region', { name: 'Graph information' })).toBeVisible()
+  await expect(page.locator('svg.chart')).toBeVisible()
+  await page.getByText('Recorded graph data (accessible table)', { exact: true }).press('Enter')
+  await expect(page.getByRole('table')).toBeVisible()
+  await page.getByText('Compare introduction transcripts', { exact: true }).press('Enter')
+  const list = page.locator('.prototype-transcripts section').filter({ has: page.getByRole('heading', { name: 'B. Short labels' }) })
+  await expect(list).toBeVisible()
+  const lines = await list.getByRole('listitem').allTextContents()
+  expect(lines.filter((line) => line.startsWith('Reference note: '))).toHaveLength(5)
+  expect(await page.evaluate(() => window.testSpeech)).toEqual(lines.filter((line) => !line.startsWith('Reference note: ')))
+
+  const revealAudit = await new AxeBuilder({ page }).include('.prototyping').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(revealAudit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([])
 
   await page.getByRole('button', { name: 'Next question' }).press('Enter')
-  await expect(page.getByRole('heading', { name: 'Graph 2 of 10' })).toBeFocused()
-  await expect(choices.getByRole('button').first()).toBeDisabled()
-  await page.getByLabel('Graph difficulty').selectOption('hard')
-  await expect(page.getByRole('heading', { name: 'Graph 1 of 10' })).toBeVisible()
-  await expect(order).not.toHaveText(originalOrder!)
-  await page.getByRole('button', { name: 'New set' }).press('Enter')
-  await expect(set).not.toHaveText(originalSet!)
+  await expect(page.getByRole('heading', { name: 'Question 2 of 10' })).toBeFocused()
+  await expect(answer).toBeDisabled()
+  await expectAuditoryAssessment(page)
+  const previousRun = await set.textContent()
+  await page.getByRole('radio', { name: 'C. Numbers and notes only' }).press('Space')
+  await expect(page.getByRole('heading', { name: 'Question 1 of 10' })).toBeVisible()
+  await expect(set).not.toHaveText(previousRun!)
+  await expect(difficulty).toHaveValue('medium')
+  await expect(answer).toBeDisabled()
+  await expectAuditoryAssessment(page)
 
-  const results = await new AxeBuilder({ page }).include('.prototyping').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-  expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([])
+  await difficulty.selectOption('hard')
+  const hardSet = await set.textContent()
+  await page.getByRole('button', { name: 'New set' }).press('Enter')
+  await expect(set).not.toHaveText(hardSet!)
+  await expect(difficulty).toHaveValue('hard')
+  const assessmentAudit = await new AxeBuilder({ page }).include('.prototyping').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(assessmentAudit.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([])
 })
 
 test('keeps Training and Test full playback and reveal behavior', async ({ page }) => {
