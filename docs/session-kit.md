@@ -1,8 +1,8 @@
 # Session kit: cognitive walkthrough + parallel prototypes
 
 One person, about 25 minutes. Walkthrough first, prototypes second, so the
-person meets the header cold. Run the app locally (`npm run dev`), because the
-live site does not yet have the Practice page with the header switch.
+person meets the header cold. Use a build that includes the Parallel Prototyping page. To run the app
+locally, use `npm run dev`.
 
 Say at the start: "I'm testing the app, not you. Please think out loud: say what
 you're looking for and what you expect to happen before you click."
@@ -46,9 +46,12 @@ Afterwards ask:
 
 ## Part 2. Parallel prototypes: the three headers (10 min)
 
-Open Practice, set difficulty to Easy, pick any set. Keep the same graph for all
-three headers. Play them in a different order for each person (write the order
-down). The three versions:
+Open **Parallel Prototyping** and select **Easy**. Keep the same graph for all
+three introductions. Use **Shuffle prototype order** before each session and
+record the order shown. Select each prototype and choose **Listen to
+introduction only**. When the participant is ready to answer the question,
+choose **Listen to complete graph**. Switching prototypes preserves the
+current graph and question. The three versions:
 
 - A. Full sentences: "The lowest recorded value is 42,000 users. Here is the lowest reference note."
 - B. Short labels: "Lowest: 42,000 users." then the note

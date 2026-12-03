@@ -29,6 +29,11 @@ Pressing **Stop** at any moment reads out the value at that point in the graph.
 - **Training** shows the graph while it plays, with a playhead, so you can
   match what you hear to what you see. It uses simple shapes (a steady rise, a
   spike, a plateau) and asks shape-recognition questions.
+- **Parallel Prototyping** (`#parallel-prototyping`) compares full sentences,
+  short labels, and numbers with notes on the same graph. Select a difficulty,
+  compare transcripts, and listen to the introduction alone or the full graph.
+  Changing prototypes keeps the question and answers in place. Answering becomes
+  available after the full graph plays.
 - **Test** (`#test`) is the same loop with the graph hidden until you have
   answered. It uses realistic series such as monthly active users, an airline
   share price, or hourly humidity, and asks about actual values and positions.
@@ -42,7 +47,7 @@ at `#playground` lets you pick any graph and inspect its exact note sequence.
 Requires Node 20 or newer.
 
 ```sh
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 ```
 
@@ -52,6 +57,10 @@ npm run dev        # http://localhost:5173
 | `npm run typecheck` | TypeScript check                    |
 | `npm run lint`      | Lint with oxlint                    |
 | `npm run build`     | Production build into `dist/`       |
+
+After building, install the Playwright browser once with
+`npx playwright install chromium` and run `npm run test:browser` for desktop,
+mobile, keyboard, playback, and automated accessibility checks.
 
 ## How it's built
 
