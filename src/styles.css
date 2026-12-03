@@ -225,21 +225,39 @@ th { color: var(--ink-2); font-weight: 600; }
   gap: 1.5rem;
 }
 
-.prototyping-setup {
+.prototyping-setup { display: grid; gap: .35rem; }
+.prototyping-setup label { font-weight: 600; }
+.prototyping-setup-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: .75rem 1rem;
+  align-items: center;
+  gap: .75rem;
 }
-
-.prototyping-setup label {
-  display: grid;
-  gap: .35rem;
-  min-width: 0;
-  font-weight: 600;
+.prototyping-setup-controls :is(select, button) {
+  min-block-size: 44px;
+  padding: .625rem .875rem;
+  border-width: 1px;
 }
+.prototyping-difficulty { position: relative; max-inline-size: 100%; }
+.prototyping-setup-controls select { appearance: none; padding-inline-end: 2.25rem; }
+.prototyping-difficulty::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: .9rem;
+  inset-block-start: 50%;
+  inline-size: .45rem;
+  block-size: .45rem;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.prototyping-set-id { color: var(--ink-2); font-size: .875rem; }
 
-.prototyping-setup .hint { align-self: center; margin: 0; }
+@media (forced-colors: active) {
+  .prototyping-setup-controls select { appearance: auto; padding-inline-end: .875rem; }
+  .prototyping-difficulty::after { display: none; }
+}
 
 .prototype-options { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .prototype-options legend { margin-bottom: .5rem; font-weight: 600; }

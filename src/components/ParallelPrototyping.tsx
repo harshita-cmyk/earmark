@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { generate, toBank } from '../generator/generate.ts'
 import type { GraphDifficulty, HeaderStyle } from '../types.ts'
 import { Lesson } from './Lesson.tsx'
@@ -8,6 +8,7 @@ export function ParallelPrototyping() {
   const [level, setLevel] = useState<GraphDifficulty>('medium')
   const [style, setStyle] = useState<HeaderStyle>('labels')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
+  const difficultyId = useId()
   const newSetButton = useRef<HTMLButtonElement>(null)
   const newSet = () => setSeed((previous) => (previous + 1) % 1e9)
   const bank = useMemo(() => toBank(generate(seed, level)), [seed, level])
@@ -23,19 +24,21 @@ export function ParallelPrototyping() {
         newSet()
       }} />
       <div className="prototyping-setup">
-        <label>
-          <span>Graph difficulty</span>
-          <select value={level} onChange={(e) => {
-            setLevel(e.target.value as GraphDifficulty)
-            newSet()
-          }}>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-          </select>
-        </label>
-        <button type="button" className="secondary" ref={newSetButton} onClick={newSet}>New set</button>
-        <span className="hint">Set #{seed}</span>
+        <label htmlFor={difficultyId}>Graph difficulty</label>
+        <div className="prototyping-setup-controls">
+          <div className="prototyping-difficulty">
+            <select id={difficultyId} value={level} onChange={(e) => {
+              setLevel(e.target.value as GraphDifficulty)
+              newSet()
+            }}>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <button type="button" className="secondary" ref={newSetButton} onClick={newSet}>New set</button>
+          <span className="prototyping-set-id">Set #{seed}</span>
+        </div>
       </div>
       <Lesson key={`${seed}-${level}`} bank={bank} prototyping={{
         style,
