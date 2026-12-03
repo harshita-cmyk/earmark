@@ -241,7 +241,6 @@ th { color: var(--ink-2); font-weight: 600; }
 
 .prototyping-setup .hint { align-self: center; margin: 0; }
 
-.prototype-comparison { display: grid; gap: .75rem; margin-bottom: 1.5rem; }
 .prototype-options { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .prototype-options legend { margin-bottom: .5rem; font-weight: 600; }
 .prototype-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
@@ -258,8 +257,10 @@ th { color: var(--ink-2); font-weight: 600; }
 .prototype-card input { width: 1.125rem; height: 1.125rem; margin: .14em 0 0; accent-color: var(--accent); }
 .prototype-card:has(:checked) { border-color: var(--accent); }
 .prototype-card span { grid-column: 2; color: var(--ink-2); }
-.prototype-transcripts { padding-block: .65rem; border-block: 1px solid var(--rule); }
+.prototype-transcripts { margin-block: .75rem 1rem; padding-block: .65rem; border-block: 1px solid var(--rule); }
 .prototype-transcripts summary { cursor: pointer; font-weight: 600; }
 .prototype-transcripts h4 { margin: .5rem 0; }
 .prototype-transcripts ol { padding-inline-start: 1.45rem; }
 .prototype-transcripts li { margin-bottom: .35rem; overflow-wrap: anywhere; }
+
+.prototyping .question { margin-bottom: 1.25rem; }

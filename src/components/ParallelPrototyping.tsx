@@ -15,11 +15,8 @@ export function ParallelPrototyping() {
     <section className="prototyping" aria-labelledby="prototyping-title">
       <header>
         <h2 id="prototyping-title">Parallel Prototyping</h2>
-        <p className="lede">Compare three ways to communicate graph context through audio before the graph plays.</p>
-        <p><strong>Research question</strong><br />
-          How does the amount and structure of spoken contextual information influence users' ability to interpret sonified graphs?
-        </p>
-        <p>Switching prototypes keeps the current graph and questions the same so you can compare the introductions directly.</p>
+        <p className="lede">Which method of communicating graph context through audio helps users answer graph interpretation questions most accurately?</p>
+        <p>The three prototypes describe graph context differently. The same sonification method turns each graph into piano notes. Choose a prototype, then listen and answer. Changing prototypes starts a fresh set at the same difficulty.</p>
       </header>
       <PrototypeChoices selected={style} onSelect={(prototype) => {
         setStyle(prototype)

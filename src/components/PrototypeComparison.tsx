@@ -9,38 +9,38 @@ export function PrototypeChoices({ selected, onSelect }: {
   const group = useId()
   return (
     <fieldset className="prototype-options">
-        <legend>Narration prototype</legend>
-        <div className="prototype-grid">
-          {HEADER_STYLES.map(({ id, name, description }) => (
-            <label className="prototype-card" key={id}>
-              <input type="radio" name={group} value={id} checked={selected === id}
-                aria-labelledby={`${group}-${id}-name`} aria-describedby={`${group}-${id}`} onChange={() => onSelect(id)} />
-              <strong id={`${group}-${id}-name`}>{name}</strong>
-              <span id={`${group}-${id}`}>{description}</span>
-            </label>
-          ))}
-        </div>
+      <legend>Narration prototype</legend>
+      <div className="prototype-grid">
+        {HEADER_STYLES.map(({ id, name, description }) => (
+          <label className="prototype-card" key={id}>
+            <input type="radio" name={group} value={id} checked={selected === id}
+              aria-labelledby={`${group}-${id}-name`} aria-describedby={`${group}-${id}`} onChange={() => onSelect(id)} />
+            <strong id={`${group}-${id}-name`}>{name}</strong>
+            <span id={`${group}-${id}`}>{description}</span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   )
 }
 
 export function PrototypeTranscripts({ graph, sonification }: { graph: Graph; sonification: Sonification }) {
   return (
-      <details className="prototype-transcripts">
-        <summary>Compare introduction transcripts</summary>
-        <p className="hint">Each transcript uses the current graph. Reference notes appear in playback order.</p>
-        <div className="prototype-grid">
-          {HEADER_STYLES.map(({ id, name }) => (
-            <section key={id}>
-              <h4>{name}</h4>
-              <ol>
-                {buildPreamble(sonification, graph, id).map((item, index) => (
-                  <li key={index}>{'say' in item ? item.say : `Reference note: ${item.name}`}</li>
-                ))}
-              </ol>
-            </section>
-          ))}
-        </div>
-      </details>
+    <details className="prototype-transcripts">
+      <summary>Compare introduction transcripts</summary>
+      <p className="hint">Each transcript uses the current graph. Reference notes appear in playback order.</p>
+      <div className="prototype-grid">
+        {HEADER_STYLES.map(({ id, name }) => (
+          <section key={id}>
+            <h4>{name}</h4>
+            <ol>
+              {buildPreamble(sonification, graph, id).map((item, index) => (
+                <li key={index}>{'say' in item ? item.say : `Reference note: ${item.name}`}</li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    </details>
   )
 }
