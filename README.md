@@ -6,6 +6,12 @@ Earmark turns a line graph into a short piece of piano music so that a person
 who cannot see the chart can still read it. It is a research prototype for
 graph sonification built for UCLA CS 188 (Fall 2026).
 
+## Project Links
+
+- [Live Application](https://earmark-pi.vercel.app/)
+- [Project Website](https://earmark-website.vercel.app/)
+- [Project Website GitHub Repository](https://github.com/harshita-cmyk/earmark-website)
+
 **Live site:** https://earmark-pi.vercel.app/
 
 ## How a graph sounds
