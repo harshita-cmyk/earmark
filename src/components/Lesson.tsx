@@ -165,7 +165,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
           <StoppedPosition graph={graph} position={player.stoppedPosition} />
           {player.error && <p role="alert">{player.error}</p>}
         </>}>
-        {graphVisible && <GraphReveal graph={graph} sonification={sonification} activePosition={activePosition} includeTable={false} />}
+        {graphVisible && <GraphReveal graph={graph} sonification={sonification} activePosition={activePosition} includeTable={false} headingLevel={comparison ? 4 : 3} />}
       </ProtocolSummary>
       <QuestionCard
         question={question}

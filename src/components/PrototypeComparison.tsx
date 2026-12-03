@@ -20,8 +20,8 @@ export function PrototypeComparison({ graph, sonification, order, selected, onSe
           {order.map(({ id, name, description }) => (
             <label className="prototype-card" key={id}>
               <input type="radio" name={group} value={id} checked={selected === id}
-                aria-describedby={`${group}-${id}`} onChange={() => onSelect(id)} />
-              <strong>{name}</strong>
+                aria-labelledby={`${group}-${id}-name`} aria-describedby={`${group}-${id}`} onChange={() => onSelect(id)} />
+              <strong id={`${group}-${id}-name`}>{name}</strong>
               <span id={`${group}-${id}`}>{description}</span>
             </label>
           ))}
