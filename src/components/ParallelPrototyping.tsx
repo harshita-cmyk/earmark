@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { HEADER_STYLES } from '../audio/sonification.ts'
 import { generate, toBank } from '../generator/generate.ts'
 import type { GraphDifficulty, HeaderStyle } from '../types.ts'
 import { Lesson } from './Lesson.tsx'
@@ -9,14 +8,6 @@ export function ParallelPrototyping() {
   const [style, setStyle] = useState<HeaderStyle>('labels')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const bank = useMemo(() => toBank(generate(seed, level)), [seed, level])
-  const [order, setOrder] = useState(HEADER_STYLES)
-  const shuffle = () => {
-    // Draw from the other five orders so every activation visibly changes the order.
-    const [a, b, c] = HEADER_STYLES
-    const alternatives = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]
-      .filter((candidate) => candidate.some((prototype, index) => prototype !== order[index]))
-    setOrder(alternatives[Math.floor(Math.random() * alternatives.length)])
-  }
   return (
     <section className="prototyping" aria-labelledby="prototyping-title">
       <header>
@@ -39,7 +30,7 @@ export function ParallelPrototyping() {
         <button type="button" className="secondary" onClick={() => setSeed((previous) => (previous + 1 + Math.floor(Math.random() * (1e9 - 1))) % 1e9)}>New set</button>
         <span className="hint">Set #{seed}</span>
       </div>
-      <Lesson key={`${seed}-${level}`} bank={bank} comparison={{ order, selected: style, onSelect: setStyle, onShuffle: shuffle }} />
+      <Lesson key={`${seed}-${level}`} bank={bank} comparison={{ selected: style, onSelect: setStyle }} />
     </section>
   )
 }

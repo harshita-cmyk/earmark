@@ -2,13 +2,11 @@ import { useId } from 'react'
 import { buildPreamble, HEADER_STYLES } from '../audio/sonification.ts'
 import type { Graph, HeaderStyle, Sonification } from '../types.ts'
 
-export function PrototypeComparison({ graph, sonification, order, selected, onSelect, onShuffle }: {
+export function PrototypeComparison({ graph, sonification, selected, onSelect }: {
   graph: Graph
   sonification: Sonification
-  order: typeof HEADER_STYLES
   selected: HeaderStyle
   onSelect: (style: HeaderStyle) => void
-  onShuffle: () => void
 }) {
   const group = useId()
   return (
@@ -17,7 +15,7 @@ export function PrototypeComparison({ graph, sonification, order, selected, onSe
       <fieldset className="prototype-options">
         <legend>Narration prototype</legend>
         <div className="prototype-grid">
-          {order.map(({ id, name, description }) => (
+          {HEADER_STYLES.map(({ id, name, description }) => (
             <label className="prototype-card" key={id}>
               <input type="radio" name={group} value={id} checked={selected === id}
                 aria-labelledby={`${group}-${id}-name`} aria-describedby={`${group}-${id}`} onChange={() => onSelect(id)} />
@@ -27,15 +25,11 @@ export function PrototypeComparison({ graph, sonification, order, selected, onSe
           ))}
         </div>
       </fieldset>
-      <div className="controls">
-        <button type="button" className="secondary" onClick={onShuffle}>Shuffle prototype order</button>
-        <output className="hint" aria-live="polite">Order: {order.map(({ name }) => name[0]).join(', ')}</output>
-      </div>
       <details className="prototype-transcripts">
         <summary>Compare introduction transcripts</summary>
         <p className="hint">Each transcript uses the current graph. Reference notes appear in playback order.</p>
         <div className="prototype-grid">
-          {order.map(({ id, name }) => (
+          {HEADER_STYLES.map(({ id, name }) => (
             <section key={id}>
               <h4>{name}</h4>
               <ol>
