@@ -14,6 +14,8 @@ export interface PlaybackRequest {
   finished: Promise<PlaybackOutcome>
 }
 
+export type PlaybackMode = 'complete' | 'introduction'
+
 export type PlayerStatus = 'idle' | 'speaking' | 'loading' | 'playing' | 'error'
 export interface PlayerSnapshot {
   status: PlayerStatus
@@ -78,7 +80,7 @@ export class PlaybackController {
     this.update({ status: 'error', activeIndex: -1, error: 'Unable to load or play piano audio. Check your connection and press Play to retry.' })
   }
   /** Each request settles exactly once, even if an underlying load never resolves. */
-  play = (s: Sonification, preamble?: PreambleItem[]): PlaybackRequest => {
+  play = (s: Sonification, preamble?: PreambleItem[], mode: PlaybackMode = 'complete'): PlaybackRequest => {
     const session = this.begin()
     const identity = { sessionId: session.id, graphId: s.graphId }
     let scheduled!: (value: Awaited<PlaybackRequest['scheduled']>) => void
@@ -93,10 +95,10 @@ export class PlaybackController {
       finished({ ...identity, kind })
     }
     this.update({ status: 'loading' })
-    void this.run(session, s, preamble, () => scheduled({ ...identity, kind: 'scheduled' }))
+    void this.run(session, s, preamble, mode, () => scheduled({ ...identity, kind: 'scheduled' }))
     return request
   }
-  private async run(session: Session, s: Sonification, preamble: PreambleItem[] | undefined, scheduled: () => void) {
+  private async run(session: Session, s: Sonification, preamble: PreambleItem[] | undefined, mode: PlaybackMode, scheduled: () => void) {
     const signal = session.abort.signal
     try {
       session.piano = await createPianoSession(signal)
@@ -106,6 +108,7 @@ export class PlaybackController {
       }
       if (preamble) {
         this.update({ status: 'speaking' })
+        if (mode === 'introduction') scheduled()
         for (const item of preamble) {
           signal.throwIfAborted()
           if ('say' in item) await speak(item.say, signal)
@@ -113,14 +116,19 @@ export class PlaybackController {
           if (!this.current(session)) return
         }
       }
-      const done = session.piano.playGraph(s, (activeIndex) => {
-        if (this.current(session)) this.update({ activeIndex })
-      })
-      this.update({ status: 'playing' })
-      scheduled()
-      await done
+      if (mode === 'complete') {
+        const done = session.piano.playGraph(s, (activeIndex) => {
+          if (this.current(session)) this.update({ activeIndex })
+        })
+        this.update({ status: 'playing' })
+        scheduled()
+        await done
+      } else if (!preamble) {
+        scheduled()
+      }
       if (!this.current(session)) return
       session.piano.dispose()
+      this.session = null
       this.update({ status: 'idle', activeIndex: -1 })
       session.settle?.('completed')
     } catch {

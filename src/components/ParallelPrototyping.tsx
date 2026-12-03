@@ -36,7 +36,7 @@ export function ParallelPrototyping() {
             <option value="hard">Hard</option>
           </select>
         </label>
-        <button type="button" className="secondary" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>New set</button>
+        <button type="button" className="secondary" onClick={() => setSeed((previous) => (previous + 1 + Math.floor(Math.random() * (1e9 - 1))) % 1e9)}>New set</button>
         <span className="hint">Set #{seed}</span>
       </div>
       <Lesson key={`${seed}-${level}`} bank={bank} comparison={{ order, selected: style, onSelect: setStyle, onShuffle: shuffle }} />

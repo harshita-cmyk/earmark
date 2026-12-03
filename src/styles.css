@@ -263,3 +263,5 @@ th { color: var(--ink-2); font-weight: 600; }
 .prototype-transcripts h4 { margin: .5rem 0; }
 .prototype-transcripts ol { padding-inline-start: 1.45rem; }
 .prototype-transcripts li { margin-bottom: .35rem; overflow-wrap: anywhere; }
+
+.prototyping button[aria-disabled="true"] { opacity: .65; cursor: default; }
