@@ -31,7 +31,7 @@ export default function App() {
   return (
     <main className="app">
       <header className="app-header">
-        <h1><img src={`${import.meta.env.BASE_URL}images/earmark-logo.webp`} alt="Earmark" width="410" height="113" /></h1>
+        <h1><img src={`${import.meta.env.BASE_URL}images/earmark-logo.png`} alt="Earmark" width="1599" height="461" /></h1>
         <nav className="nav" aria-label="Earmark">
           <a href="#" aria-current={!playground && !testMode && !prototyping ? 'page' : undefined}>
             Training

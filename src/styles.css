@@ -51,7 +51,7 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 .app-header h1 { flex: 0 1 8.125rem; min-width: 0; margin: 0; }
-.app-header img { display: block; width: min(8.125rem, 100%); height: auto; mix-blend-mode: multiply; }
+.app-header img { display: block; width: min(8.125rem, 100%); height: auto; }
 .nav { display: flex; gap: 1.25rem; }
 .nav a {
   display: inline-grid;

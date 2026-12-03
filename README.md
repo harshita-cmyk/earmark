@@ -1,5 +1,7 @@
 # Earmark
 
+<img src="public/images/earmark-logo.png" alt="Hand-drawn Earmark wordmark crossed by a multicolored line graph" width="360">
+
 Earmark turns a line graph into a short piece of piano music so that a person
 who cannot see the chart can still read it. It is a research prototype for
 graph sonification built for UCLA CS 188 (Fall 2026).
