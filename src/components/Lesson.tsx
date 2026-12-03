@@ -19,7 +19,7 @@ import { getGraph } from '../data/graphs.ts'
 import { QUESTIONS, TEST_QUESTIONS } from '../data/questions.ts'
 import { checkAnswer, orderQuestions, scoreAnswers } from '../quiz/quiz.ts'
 import { INITIAL_LISTENING, listeningReducer } from '../quiz/listening.ts'
-import type { AnswerRecord, Graph, HeaderStyle, LessonPhase, Question } from '../types.ts'
+import type { AnswerRecord, Graph, LessonPhase, Question } from '../types.ts'
 import { ProtocolSummary } from './ProtocolSummary.tsx'
 import { StoppedPosition } from './StoppedPosition.tsx'
 import { DataTable } from './DataTable.tsx'
@@ -27,6 +27,8 @@ import { GraphReveal } from './GraphReveal.tsx'
 import { ProgressBar } from './ProgressBar.tsx'
 import { ProtocolIntro } from './ProtocolIntro.tsx'
 import { QuestionCard } from './QuestionCard.tsx'
+import { PrototypeComparison } from './PrototypeComparison.tsx'
+import type { ComponentProps } from 'react'
 import { Results } from './Results.tsx'
 
 export interface LessonBank { questions: Question[]; graphs: Record<string, Graph> }
@@ -35,7 +37,7 @@ function initialPhase(bank?: LessonBank): LessonPhase {
   return bank ? { kind: 'question', index: 0, stage: 'listen' } : { kind: 'intro' }
 }
 
-export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, headerStyle = 'labels' }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; headerStyle?: HeaderStyle }) {
+export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, comparison }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; comparison?: Omit<ComponentProps<typeof PrototypeComparison>, 'graph' | 'sonification'> }) {
   const questionBank = bank?.questions ?? (mode === 'test' ? TEST_QUESTIONS : QUESTIONS)
   const lookup = (id: string) => bank?.graphs[id] ?? getGraph(id)
 
@@ -76,7 +78,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, h
     if (!sonification || !graph) return
     const generation = listening.generation
     dispatchListening({ type: 'started', generation })
-    const request = player.play(sonification, buildPreamble(sonification, graph, headerStyle))
+    const request = player.play(sonification, buildPreamble(sonification, graph, comparison?.selected))
     void request.finished.then((outcome) => {
       if (mounted.current) dispatchListening({ type: 'settled', generation, outcome: outcome.kind })
     })
@@ -105,6 +107,11 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, h
 
   return (
     <section className="lesson">
+      {comparison && <PrototypeComparison {...comparison} graph={graph} sonification={sonification}
+        onSelect={(style) => {
+          player.reset()
+          comparison.onSelect(style)
+        }} />}
       <ProtocolSummary graph={graph} sonification={sonification} playback={<>
           <ProgressBar current={phase.index + 1} total={questions.length} />
 

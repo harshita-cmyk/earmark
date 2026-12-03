@@ -140,10 +140,10 @@ const seconds = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
 const fmt = (v: number) => String(Number(v.toFixed(2)))
 
-export const HEADER_STYLES: { id: HeaderStyle; name: string; tests: string }[] = [
-  { id: 'sentences', name: 'A. Full sentences', tests: 'Everything explained in words. Tests whether more explanation helps or just takes longer.' },
-  { id: 'labels', name: 'B. Short labels', tests: 'One label per fact, then its note. Tests whether a label is enough to anchor each number.' },
-  { id: 'compact', name: 'C. Numbers and notes only', tests: 'No words after the axes. Tests whether a learned order can replace labels entirely.' },
+export const HEADER_STYLES: { id: HeaderStyle; name: string; description: string }[] = [
+  { id: 'sentences', name: 'A. Full sentences', description: 'Describes the axes, reference values, pitch step and duration in full sentences.' },
+  { id: 'labels', name: 'B. Short labels', description: 'Uses brief labels for the axes, reference values, pitch step and duration.' },
+  { id: 'compact', name: 'C. Numbers and notes only', description: 'Names the graph and axes, then gives the reference values, pitch step and duration as numbers, with the same reference notes.' },
 ]
 
 /**

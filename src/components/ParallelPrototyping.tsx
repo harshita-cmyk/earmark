@@ -9,7 +9,14 @@ export function ParallelPrototyping() {
   const [style, setStyle] = useState<HeaderStyle>('labels')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
   const bank = useMemo(() => toBank(generate(seed, level)), [seed, level])
-  const chosen = HEADER_STYLES.find((h) => h.id === style)!
+  const [order, setOrder] = useState(HEADER_STYLES)
+  const shuffle = () => {
+    // Draw from the other five orders so every activation visibly changes the order.
+    const [a, b, c] = HEADER_STYLES
+    const alternatives = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]]
+      .filter((candidate) => candidate.some((prototype, index) => prototype !== order[index]))
+    setOrder(alternatives[Math.floor(Math.random() * alternatives.length)])
+  }
   return (
     <section className="prototyping" aria-labelledby="prototyping-title">
       <header>
@@ -29,17 +36,10 @@ export function ParallelPrototyping() {
             <option value="hard">Hard</option>
           </select>
         </label>
-        <label>
-          <span>Narration prototype</span>
-          <select value={style} onChange={(e) => setStyle(e.target.value as HeaderStyle)}>
-            {HEADER_STYLES.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-          </select>
-        </label>
         <button type="button" className="secondary" onClick={() => setSeed(Math.floor(Math.random() * 1e9))}>New set</button>
         <span className="hint">Set #{seed}</span>
       </div>
-      <p className="hint">{chosen.tests} Changing the header keeps the same graphs and questions.</p>
-      <Lesson key={`${seed}-${level}`} mode="tutorial" showGraph bank={bank} headerStyle={style} />
+      <Lesson key={`${seed}-${level}`} bank={bank} comparison={{ order, selected: style, onSelect: setStyle, onShuffle: shuffle }} />
     </section>
   )
 }
