@@ -5,6 +5,7 @@
  * TODO (Person 3): keyboard navigation between choices, feedback styling,
  * "I'm not sure" / skip option, replay-count tracking.
  */
+import type { Ref } from 'react'
 import type { Question } from '../types.ts'
 
 interface Props {
@@ -15,9 +16,10 @@ interface Props {
   disabled?: boolean
   instructionsId?: string
   onAnswer: (index: number) => void
+  feedbackRef?: Ref<HTMLParagraphElement>
 }
 
-export function QuestionCard({ question, chosenIndex, disabled = false, instructionsId, onAnswer }: Props) {
+export function QuestionCard({ question, chosenIndex, disabled = false, instructionsId, onAnswer, feedbackRef }: Props) {
   const answered = chosenIndex !== null
   return (
     <fieldset className="question" disabled={disabled || answered} aria-describedby={instructionsId}>
@@ -39,7 +41,7 @@ export function QuestionCard({ question, chosenIndex, disabled = false, instruct
         })}
       </ol>
       {answered && (
-        <p className="feedback" role="status">
+        <p className="feedback" role="status" ref={feedbackRef} tabIndex={feedbackRef ? -1 : undefined}>
           {chosenIndex === question.correctIndex ? 'Correct.' : 'Not quite.'}{' '}
           {question.explanation ?? ''}
         </p>

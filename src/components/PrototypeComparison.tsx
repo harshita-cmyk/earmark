@@ -2,17 +2,13 @@ import { useId } from 'react'
 import { buildPreamble, HEADER_STYLES } from '../audio/sonification.ts'
 import type { Graph, HeaderStyle, Sonification } from '../types.ts'
 
-export function PrototypeComparison({ graph, sonification, selected, onSelect }: {
-  graph: Graph
-  sonification: Sonification
+export function PrototypeChoices({ selected, onSelect }: {
   selected: HeaderStyle
   onSelect: (style: HeaderStyle) => void
 }) {
   const group = useId()
   return (
-    <section className="prototype-comparison" aria-labelledby={`${group}-heading`}>
-      <h3 id={`${group}-heading`}>Compare narration prototypes</h3>
-      <fieldset className="prototype-options">
+    <fieldset className="prototype-options">
         <legend>Narration prototype</legend>
         <div className="prototype-grid">
           {HEADER_STYLES.map(({ id, name, description }) => (
@@ -24,7 +20,12 @@ export function PrototypeComparison({ graph, sonification, selected, onSelect }:
             </label>
           ))}
         </div>
-      </fieldset>
+    </fieldset>
+  )
+}
+
+export function PrototypeTranscripts({ graph, sonification }: { graph: Graph; sonification: Sonification }) {
+  return (
       <details className="prototype-transcripts">
         <summary>Compare introduction transcripts</summary>
         <p className="hint">Each transcript uses the current graph. Reference notes appear in playback order.</p>
@@ -41,6 +42,5 @@ export function PrototypeComparison({ graph, sonification, selected, onSelect }:
           ))}
         </div>
       </details>
-    </section>
   )
 }
