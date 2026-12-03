@@ -14,7 +14,6 @@
 import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
 import { chartPosition } from '../graph/coordinates.ts'
 import { buildPreamble, sonify } from '../audio/sonification.ts'
-import type { PlaybackMode } from '../audio/player.ts'
 import { usePlayer } from '../audio/usePlayer.ts'
 import { getGraph } from '../data/graphs.ts'
 import { QUESTIONS, TEST_QUESTIONS } from '../data/questions.ts'
@@ -54,8 +53,6 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
     return () => { mounted.current = false }
   }, [])
   const player = usePlayer()
-  const [playbackMode, setPlaybackMode] = useState<PlaybackMode>('complete')
-  const [introductionComplete, setIntroductionComplete] = useState(false)
   const questionFocus = useRef<HTMLElement>(null)
   const focusAfterNavigation = useRef(false)
   useEffect(() => {
@@ -72,7 +69,6 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
 
   const restart = () => {
     focusAfterNavigation.current = Boolean(comparison)
-    setIntroductionComplete(false)
     player.reset()
     setQuestions(orderQuestions(questionBank))
     setAnswers([])
@@ -82,25 +78,15 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
 
   const goToQuestion = (index: number) => {
     focusAfterNavigation.current = Boolean(comparison)
-    setIntroductionComplete(false)
     player.reset()
     dispatchListening({ type: 'reset' })
     if (index >= questions.length) setPhase({ kind: 'results' })
     else setPhase({ kind: 'question', index, stage: 'listen' })
   }
 
-  const play = (mode: PlaybackMode = 'complete') => {
+  const play = () => {
     if (!sonification || !graph) return
-    setPlaybackMode(mode)
-    setIntroductionComplete(false)
     const preamble = buildPreamble(sonification, graph, comparison?.selected)
-    if (mode === 'introduction') {
-      const request = player.play(sonification, preamble, mode)
-      void request.finished.then((outcome) => {
-        if (mounted.current && outcome.kind === 'completed') setIntroductionComplete(true)
-      })
-      return
-    }
     const generation = listening.generation
     dispatchListening({ type: 'started', generation })
     const request = player.play(sonification, preamble)
@@ -136,7 +122,6 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
       {comparison && <PrototypeComparison {...comparison} graph={graph} sonification={sonification}
         onSelect={(style) => {
           player.reset()
-          setIntroductionComplete(false)
           comparison.onSelect(style)
         }} />}
       {comparison && <h3 ref={(element) => { questionFocus.current = element }} tabIndex={-1}>Graph {phase.index + 1} of {questions.length}</h3>}
@@ -144,21 +129,14 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, c
           <ProgressBar current={phase.index + 1} total={questions.length} />
 
           <div className="controls">
-            {comparison ? <>
-              <button type="button" className="secondary" onClick={() => play('introduction')}>Listen to introduction only</button>
-              <button type="button" onClick={() => play()}>Listen to complete graph</button>
-              <button type="button" className="secondary" aria-disabled={!busy}
-                onClick={() => { if (busy) player.stopAndAnnounce(graph) }}>Stop</button>
-            </> : <button type="button" onClick={busy ? () => player.stopAndAnnounce(graph) : () => play()}>
+            <button type="button" onClick={busy ? () => player.stopAndAnnounce(graph) : play}>
               {busy ? 'Stop' : listening.attempted ? 'Replay' : 'Play'}
-            </button>}
+            </button>
           </div>
 
           <p id={instructionsId} className="hint" role="status">
             {current ? 'Answer recorded. Continue to the next question when ready.'
-              : comparison && busy ? playbackMode === 'introduction' ? 'Playing the introduction.' : 'Playing the complete graph and introduction.'
               : hasListened ? 'Graph playback complete. You can answer now or replay the graph.'
-              : introductionComplete ? 'Introduction complete. Listen to the complete graph to answer.'
               : listening.attempted && !busy ? 'Playback did not complete. Replay the entire graph to answer.'
               : 'Listen to the entire graph before answering. Answers become available when playback finishes.'}
           </p>
