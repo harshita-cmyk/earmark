@@ -10,7 +10,7 @@ import { generate, toBank } from '../generator/generate.ts'
 import type { GraphDifficulty, HeaderStyle } from '../types.ts'
 import { Lesson } from './Lesson.tsx'
 
-export function Practice() {
+export function ParallelPrototyping() {
   const [level, setLevel] = useState<GraphDifficulty>('medium')
   const [style, setStyle] = useState<HeaderStyle>('labels')
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9))
