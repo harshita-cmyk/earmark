@@ -40,8 +40,8 @@ Pressing **Stop** at any moment reads out the value at that point in the graph.
 - **Parallel Prototyping** (`#parallel-prototyping`) compares full sentences,
   short labels, and numbers with notes. Press **Play** to hear the selected
   narration and graph in sequence. The graph, recorded data, and transcripts
-  appear after you answer. Changing prototypes starts a fresh question set at
-  the same difficulty.
+  appear after you answer. Switching prototypes keeps the same graph and question.
+  Click **New set** to generate a set at the selected difficulty.
 - **Test** (`#test`) is the same loop with the graph hidden until you have
   answered. It uses realistic series such as monthly active users, an airline
   share price, or hourly humidity, and asks about actual values and positions.

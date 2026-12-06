@@ -50,8 +50,8 @@ Afterwards ask:
 
 1. Open **Parallel Prototyping** and choose one difficulty for the whole session.
 2. Choose the presentation order outside the app and record it. Vary the order between participants when possible. The on-screen cards always appear as A, B, C.
-3. Select the first assigned prototype and use **New set** if it is already selected. Ask the participant to press **Play**, listen through the introduction and graph, and answer. Record whether each answer is correct before discussing the revealed graph or transcript.
-4. Use the same number of questions for each prototype, such as two if time is short. Selecting a different prototype starts a fresh set at the same difficulty. Record the set ID and do not reuse a set the participant has already answered.
+3. Select the first assigned prototype and click **New set** to start at the chosen difficulty. Ask the participant to press **Play**, listen through the introduction and graph, and answer. Record whether each answer is correct before discussing the revealed graph or transcript.
+4. Use the same number of questions for each prototype, such as two if time is short. For each new prototype, select it and click **New set** to give the participant a fresh set. Switching prototypes alone keeps the current graph and question. Record the set ID and do not reuse a set the participant has already answered.
 
 The three introductions use full sentences (A), short labels (B), or numbers and notes after naming the graph and axes (C). The graph is sonified the same way in every condition. Avoid explaining what to listen for or suggesting which version should work best.
 

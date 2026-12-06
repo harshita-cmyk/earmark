@@ -11,7 +11,7 @@
  * TODO (Person 4): persist progress in localStorage, limit replays per
  * question (and record the count), keyboard shortcuts (space = play).
  */
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { chartPosition } from '../graph/coordinates.ts'
 import { buildPreamble, sonify } from '../audio/sonification.ts'
 import { usePlayer } from '../audio/usePlayer.ts'
@@ -36,7 +36,7 @@ function initialPhase(bank?: LessonBank): LessonPhase {
   return bank ? { kind: 'question', index: 0, stage: 'listen' } : { kind: 'intro' }
 }
 
-export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, prototyping }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; prototyping?: { style: HeaderStyle; onRestart: () => void } }) {
+export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, prototyping }: { mode?: 'tutorial' | 'test'; showGraph?: boolean; bank?: LessonBank; prototyping?: { style: HeaderStyle; onRestarted: () => void } }) {
   const questionBank = bank?.questions ?? (mode === 'test' ? TEST_QUESTIONS : QUESTIONS)
   const lookup = (id: string) => bank?.graphs[id] ?? getGraph(id)
 
@@ -66,12 +66,29 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, p
   const sonification = useMemo(() => (graph ? sonify(graph) : null), [graph])
   const current = answers.find((a) => a.questionId === question?.id) ?? null
 
+  const style = prototyping?.style
+  const [previousStyle, setPreviousStyle] = useState(style)
+  if (style !== previousStyle) {
+    setPreviousStyle(style)
+    if (phase.kind === 'question' && question) {
+      dispatchListening({ type: 'reset' })
+      setAnswers((previous) => previous.filter((answer) => answer.questionId !== question.id))
+      setPhase({ ...phase, stage: 'listen' })
+    }
+  }
+
+  const resetPlayback = player.reset
+  useLayoutEffect(() => {
+    if (style) resetPlayback()
+  }, [style, resetPlayback])
+
   const restart = () => {
     player.reset()
-    setQuestions(orderQuestions(questionBank))
+    if (!prototyping) setQuestions(orderQuestions(questionBank))
     setAnswers([])
     dispatchListening({ type: 'reset' })
     setPhase(initialPhase(bank))
+    prototyping?.onRestarted()
   }
 
   const goToQuestion = (index: number) => {
@@ -84,7 +101,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, p
 
   const play = () => {
     if (!sonification || !graph) return
-    const preamble = buildPreamble(sonification, graph, prototyping?.style)
+    const preamble = buildPreamble(sonification, graph, style)
     const generation = listening.generation
     dispatchListening({ type: 'started', generation })
     const request = player.play(sonification, preamble)
@@ -106,7 +123,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, p
   }
 
   if (phase.kind === 'results') {
-    const results = <Results result={scoreAnswers(answers)} questions={questions} onRestart={prototyping?.onRestart ?? restart} />
+    const results = <Results result={scoreAnswers(answers)} questions={questions} onRestart={restart} />
     return prototyping ? <div ref={(element) => { questionFocus.current = element }} tabIndex={-1} role="group" aria-label="Prototyping results">{results}</div> : results
   }
 
