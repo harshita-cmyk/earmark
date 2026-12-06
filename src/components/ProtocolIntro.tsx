@@ -1,6 +1,6 @@
 import { chartPosition } from '../graph/coordinates.ts'
 import { GRAPHS } from '../data/graphs.ts'
-import { buildPreamble, preambleText, sonify } from '../audio/sonification.ts'
+import { buildPreamble, preambleText, SHORT_LABEL_HEADER_STYLE, sonify } from '../audio/sonification.ts'
 import type { Player } from '../audio/usePlayer.ts'
 import { LineChart } from './LineChart.tsx'
 import { ProtocolSummary } from './ProtocolSummary.tsx'
@@ -11,7 +11,7 @@ export function ProtocolIntro({ player, onStart, mode = 'tutorial' }: { player: 
   // A tutorial example avoids previewing a scored Test stimulus.
   const sample = GRAPHS[0]
   const sonification = sonify(sample)
-  const preamble = buildPreamble(sonification, sample)
+  const preamble = buildPreamble(sonification, sample, SHORT_LABEL_HEADER_STYLE)
   const busy = player.status !== 'idle' && player.status !== 'error'
   return <section className="intro">
     <h2>{mode === 'test' ? 'Prepare for the test' : 'Training'}</h2>

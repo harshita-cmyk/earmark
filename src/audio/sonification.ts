@@ -140,9 +140,11 @@ const seconds = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
 const fmt = (v: number) => String(Number(v.toFixed(2)))
 
+export const SHORT_LABEL_HEADER_STYLE = 'labels'
+
 export const HEADER_STYLES: { id: HeaderStyle; name: string; description: string }[] = [
   { id: 'sentences', name: 'A. Full sentences', description: 'Describes the axes, reference values, pitch step and duration in full sentences.' },
-  { id: 'labels', name: 'B. Short labels', description: 'Uses brief labels for the axes, reference values, pitch step and duration.' },
+  { id: SHORT_LABEL_HEADER_STYLE, name: 'B. Short labels', description: 'Uses brief labels for the axes, reference values, pitch step and duration.' },
   { id: 'compact', name: 'C. Numbers and notes only', description: 'Names the graph and axes, then gives the reference values, pitch step and duration as numbers, with the same reference notes.' },
 ]
 
@@ -151,8 +153,10 @@ export const HEADER_STYLES: { id: HeaderStyle; name: string; description: string
  * (title and axes, lowest, highest, starting, one step, length) and the same
  * reference notes; only the amount of language differs.
  */
-export function buildPreamble(s: Sonification, graph: Graph, style: HeaderStyle = 'labels'): PreambleItem[] {
+export function buildPreamble(s: Sonification, graph: Graph, style: HeaderStyle = SHORT_LABEL_HEADER_STYLE): PreambleItem[] {
   const note = (midi: number): PreambleItem => ({ note: midi, name: midiToName(midi), ms: 450 })
+  const duration = seconds.format(s.durationMs / 1000)
+  const durationLabel = `${duration} ${duration === '1' ? 'second' : 'seconds'}`
   const xUnit = graph.xUnit ? `, ${graph.xUnit}` : ''
   const perStep = s.stepSemitones === 1 ? '' : ` per ${s.stepSemitones} semitones`
   const anchors = (low: string, high: string, start: string, step: string, length: string): PreambleItem[] => [
@@ -173,7 +177,7 @@ export function buildPreamble(s: Sonification, graph: Graph, style: HeaderStyle 
         `The highest recorded value is ${formatValue(graph, s.peak.value)}. Here is the highest reference note.`,
         `The graph starts at ${formatValue(graph, s.start.value)}. Here is the starting reference note.`,
         `Each ${s.stepSemitones === 1 ? 'semitone' : `${s.stepSemitones}-semitone step`} represents ${formatValue(graph, s.unitsPerStep)}. Here are two notes one step apart.`,
-        `The graph plays over ${seconds.format(s.durationMs / 1000)} seconds.`,
+        `The graph plays over ${durationLabel}.`,
       ),
     ]
   }
@@ -192,7 +196,7 @@ export function buildPreamble(s: Sonification, graph: Graph, style: HeaderStyle 
       `Highest: ${formatValue(graph, s.peak.value)}.`,
       `Starting: ${formatValue(graph, s.start.value)}.`,
       `Reference: ${formatValue(graph, s.unitsPerStep)} apart${perStep}.`,
-      `Length: ${seconds.format(s.durationMs / 1000)} seconds.`,
+      `Length: ${durationLabel}.`,
     ),
   ]
 }

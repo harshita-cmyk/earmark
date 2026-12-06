@@ -21,14 +21,16 @@ Every graph is played as a run of short piano notes in a comfortable range
 left to right along the x axis. A six-second clip covers the whole graph, and
 every original data point is sounded exactly.
 
-Before the notes, a short header gives the listener everything needed to decode
-them:
+Training and Test use **Prototype B (Short labels)** for every spoken graph
+introduction, including the onboarding sample and its transcript. The
+introduction gives the listener:
 
 1. the graph's title and what the x and y axes measure,
 2. the lowest value, followed by the note it plays as,
 3. the highest value, followed by its note,
 4. the starting value, followed by its note,
-5. how much one pitch step is worth, demonstrated with two adjacent notes.
+5. how much one pitch step is worth, demonstrated with two reference notes,
+6. how long the graph plays.
 
 Pressing **Stop** at any moment reads out the value at that point in the graph.
 

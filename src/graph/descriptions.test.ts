@@ -28,6 +28,12 @@ describe('descriptive graph context', () => {
   it.each([['test-multi-peak', 70, '70,000,000 dollars'], ['test-reverse-wave', 60, '60,000 dollars'], ['temperature', 34, '34 degrees Fahrenheit'], ['test-final-dip', 65, '65 percent']] as const)('expands units for %s', (id, raw, expected) => {
     expect(formatValue(getGraph(id), raw)).toBe(expected)
   })
+  it('inflects countable units after applying the graph scale', () => {
+    expect(formatValue(getGraph('test-reverse-wave'), 0.001)).toBe('1 dollar')
+    expect(formatValue(getGraph('temperature'), -1)).toBe('-1 degree Fahrenheit')
+    expect(formatValue(getGraph('rising'), 1)).toBe('1 data unit')
+    expect(formatValue(getGraph('test-final-dip'), 1)).toBe('1 percent')
+  })
   it('provides axes, ranges, units and a labeled duration for every library graph', () => {
     for (const g of GRAPH_LIBRARY) {
       const s = sonify(g), text = preambleText(buildPreamble(s, g))

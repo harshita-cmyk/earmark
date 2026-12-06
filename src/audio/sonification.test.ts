@@ -115,6 +115,21 @@ describe('sonify', () => {
     expect(items.flatMap((i) => ('note' in i ? [i.note] : []))).toEqual([s.trough.midi, s.peak.midi, s.start.midi, s.trough.midi, s.trough.midi + 1])
   })
 
+  it('uses singular units for one and plural units for other narrated values', () => {
+    const g = { ...series([1, 2, 3]), unit: '$' }
+    const sonification = sonify(g, { unitsPerStep: 1, durationMs: 1000 })
+    const items = buildPreamble(sonification, g, 'labels')
+    const speech = items.flatMap((item) => 'say' in item ? [item.say] : [])
+    expect(speech).toEqual(expect.arrayContaining([
+      'Lowest: 1 dollar.',
+      'Highest: 3 dollars.',
+      'Starting: 1 dollar.',
+      'Reference: 1 dollar apart.',
+      'Length: 1 second.',
+    ]))
+    expect(preambleText(items)).toContain('Reference: 1 dollar apart. [C3] [C#3]')
+  })
+
   it('offers three header prototypes with the same notes in the same order', () => {
     const g = series([10, 20, 15, 40, 5])
     const notes = (items: ReturnType<typeof buildPreamble>) => items.flatMap((i) => ('note' in i ? [i.note] : []))

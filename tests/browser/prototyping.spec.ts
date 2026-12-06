@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { buildPreamble, preambleText, sonify } from '../../src/audio/sonification.ts'
+import { GRAPHS, TEST_GRAPHS, TUTORIAL_GRAPHS } from '../../src/data/graphs.ts'
 
 declare global {
   interface Window {
@@ -217,23 +219,47 @@ test('compares all three introductions on the same graph until New set is clicke
   expect(await chart.getAttribute('d')).not.toBe(graphPaths[0])
 })
 
-test('keeps Training and Test full playback and reveal behavior', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Start training' }).click()
-  await expect(page.locator('svg.chart')).toBeVisible()
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
-  await page.getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect(page.locator('.choice').first()).toBeDisabled()
+for (const { name, route, graphs, showsGraph } of [
+  { name: 'Training', route: '/', graphs: TUTORIAL_GRAPHS, showsGraph: true },
+  { name: 'Test', route: '/#test', graphs: TEST_GRAPHS, showsGraph: false },
+]) {
+  test(`${name} uses Prototype B for the sample and scored playback`, async ({ page }) => {
+    await page.goto(route)
 
-  await page.getByRole('link', { name: 'Test', exact: true }).click()
-  await page.getByRole('button', { name: 'Start test' }).click()
-  await expect(page.locator('svg.chart')).toHaveCount(0)
-  const answer = page.locator('.choice').first()
-  await expect(answer).toBeDisabled()
-  await page.getByRole('button', { name: 'Play', exact: true }).click()
-  await expect(answer).toBeEnabled({ timeout: 20_000 })
-  await answer.click()
-  await expect(page.locator('svg.chart')).toBeVisible()
-  await page.getByText('Recorded graph data (accessible table)', { exact: true }).click()
-  await expect(page.getByRole('table')).toBeVisible()
-})
+    const speech = () => page.evaluate(() => window.testSpeech)
+    const labels = (intro: ReturnType<typeof buildPreamble>) => intro.flatMap((item) => 'say' in item ? [item.say] : [])
+    const sample = GRAPHS[0]
+    const sampleIntro = buildPreamble(sonify(sample), sample, 'labels')
+    const transcript = page.getByText('Read the sample narration', { exact: true })
+    await transcript.click()
+    await expect(page.locator('.intro details').filter({ has: transcript }).locator('p')).toHaveText(preambleText(sampleIntro))
+    await page.getByRole('button', { name: 'Play sample' }).click()
+    await expect.poll(speech, { timeout: 20_000 }).toEqual(labels(sampleIntro))
+
+    await page.getByRole('button', { name: `Start ${name.toLowerCase()}` }).click()
+    const graphPanel = page.getByRole('region', { name: 'Graph information' })
+    const title = await graphPanel.getByRole('heading', { level: 2 }).textContent()
+    const graph = graphs.find((item) => item.title === title)
+    expect(graph).toBeDefined()
+
+    const chart = page.locator('svg.chart')
+    if (showsGraph) await expect(chart).toBeVisible()
+    else await expect(chart).toHaveCount(0)
+    const answer = page.locator('.choice').first()
+    const play = page.getByRole('button', { name: 'Play', exact: true })
+    await expect(answer).toBeDisabled()
+    await play.click()
+    await page.getByRole('button', { name: 'Stop', exact: true }).click()
+    await expect(answer).toBeDisabled()
+    await page.evaluate(() => { window.testSpeech = [] })
+    await page.getByRole('button', { name: 'Replay', exact: true }).click()
+    await expect(answer).toBeEnabled({ timeout: 20_000 })
+    expect(await speech()).toEqual(labels(buildPreamble(sonify(graph!), graph!, 'labels')))
+
+    await answer.click()
+    await expect(page.locator('.feedback')).toBeVisible()
+    await expect(chart).toBeVisible()
+    await page.getByText('Recorded graph data (accessible table)', { exact: true }).click()
+    await expect(page.getByRole('table')).toBeVisible()
+  })
+}

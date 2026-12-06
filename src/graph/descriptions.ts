@@ -19,7 +19,26 @@ export function valueUnit(g: Graph) {
   if (g.unit === 'k') return { name: g.yLabel.toLowerCase(), scale: 1000, description: `thousands of ${g.yLabel.toLowerCase()}` }
   return units[g.unit ?? ''] ?? { name: g.unit ?? 'data units', scale: 1, description: g.unit ?? 'data units' }
 }
-export const formatValue = (g: Graph, raw: number) => `${formatNumber(raw * valueUnit(g).scale)} ${valueUnit(g).name}`
+const singularUnits = new Map([
+  ['active users', 'active user'],
+  ['air quality index points', 'air quality index point'],
+  ['confidence index points', 'confidence index point'],
+  ['data units', 'data unit'],
+  ['degrees Fahrenheit', 'degree Fahrenheit'],
+  ['dimensionless units', 'dimensionless unit'],
+  ['dollars', 'dollar'],
+  ['requests', 'request'],
+  ['search interest index points', 'search interest index point'],
+  ['users', 'user'],
+  ['visitors per minute', 'visitor per minute'],
+])
+
+export function formatValue(g: Graph, raw: number): string {
+  const { name, scale } = valueUnit(g)
+  const value = formatNumber(raw * scale)
+  const unit = value === '1' || value === '-1' ? singularUnits.get(name) ?? name : name
+  return `${value} ${unit}`
+}
 export function formatX(g: Graph, x: number): string {
   if (!g.xLabels) return `${formatNumber(x)}${g.xUnit ? ` ${g.xUnit}` : ''}`
   const t = observationAt(g, x), i = Math.floor(t), fraction = t - i

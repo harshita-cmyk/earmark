@@ -13,7 +13,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { chartPosition } from '../graph/coordinates.ts'
-import { buildPreamble, sonify } from '../audio/sonification.ts'
+import { buildPreamble, SHORT_LABEL_HEADER_STYLE, sonify } from '../audio/sonification.ts'
 import { usePlayer } from '../audio/usePlayer.ts'
 import { getGraph } from '../data/graphs.ts'
 import { QUESTIONS, TEST_QUESTIONS } from '../data/questions.ts'
@@ -101,7 +101,7 @@ export function Lesson({ mode = 'tutorial', showGraph = mode !== 'test', bank, p
 
   const play = () => {
     if (!sonification || !graph) return
-    const preamble = buildPreamble(sonification, graph, style)
+    const preamble = buildPreamble(sonification, graph, style ?? SHORT_LABEL_HEADER_STYLE)
     const generation = listening.generation
     dispatchListening({ type: 'started', generation })
     const request = player.play(sonification, preamble)
